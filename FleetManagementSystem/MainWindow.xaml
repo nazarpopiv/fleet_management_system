@@ -1,0 +1,664 @@
+﻿<Window x:Class="FleetManagementSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fleet Management System"
+        Height="760"
+        Width="1250"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+
+        <Style TargetType="DatePicker">
+            <Setter Property="Height" Value="28"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="AlternatingRowBackground" Value="#F4F6F8"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="RowHeight" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="ColumnHeaderHeight" Value="34"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="#E9EEF5"/>
+            <Setter Property="Padding" Value="8,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <TabControl>
+
+            <!-- АВТОМОБІЛІ -->
+            <TabItem Header="Автомобілі">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,0,15">
+                        <TextBlock Text="Облік автомобілів"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,10"/>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox x:Name="VehicleSearchTextBox"
+                                     Width="300"
+                                     Margin="0,0,10,0"
+                                     TextChanged="VehicleSearchTextBox_TextChanged"/>
+
+                            <Button Content="Очистити пошук"
+                                    Width="130"
+                                    Click="ClearVehicleSearchButton_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="330"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                BorderBrush="#CCCCCC"
+                                BorderThickness="1"
+                                Padding="15"
+                                Margin="0,0,15,0">
+
+                            <StackPanel>
+                                <TextBlock Text="Дані автомобіля"
+                                           FontSize="18"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,15"/>
+
+                                <TextBlock Text="Марка"/>
+                                <TextBox x:Name="BrandTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Модель"/>
+                                <TextBox x:Name="ModelTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Державний номер"/>
+                                <TextBox x:Name="LicensePlateTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="VIN-код"/>
+                                <TextBox x:Name="VinTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Тип пального"/>
+                                <ComboBox x:Name="FuelTypeComboBox" Margin="0,3,0,10">
+                                    <ComboBoxItem Content="Бензин"/>
+                                    <ComboBoxItem Content="Дизель"/>
+                                    <ComboBoxItem Content="Газ"/>
+                                    <ComboBoxItem Content="Електро"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Поточний пробіг"/>
+                                <TextBox x:Name="CurrentMileageTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Статус"/>
+                                <ComboBox x:Name="StatusComboBox" Margin="0,3,0,10">
+                                    <ComboBoxItem Content="Доступний"/>
+                                    <ComboBoxItem Content="У рейсі"/>
+                                    <ComboBoxItem Content="У ремонті"/>
+                                    <ComboBoxItem Content="Резервний"/>
+                                    <ComboBoxItem Content="Списаний"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Пробіг останнього ТО"/>
+                                <TextBox x:Name="LastServiceMileageTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Інтервал ТО, км"/>
+                                <TextBox x:Name="ServiceIntervalKmTextBox" Margin="0,3,0,15"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Додати" Width="90" Click="AddVehicleButton_Click"/>
+                                    <Button Content="Оновити" Width="90" Click="UpdateVehicleButton_Click"/>
+                                    <Button Content="Видалити" Width="90" Click="DeleteVehicleButton_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid x:Name="VehiclesDataGrid"
+                                  Grid.Column="1"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  SelectionChanged="VehiclesDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                                <DataGridTextColumn Header="Марка" Binding="{Binding Brand}" Width="120"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="120"/>
+                                <DataGridTextColumn Header="Номер" Binding="{Binding LicensePlate}" Width="120"/>
+                                <DataGridTextColumn Header="VIN" Binding="{Binding Vin}" Width="150"/>
+                                <DataGridTextColumn Header="Пальне" Binding="{Binding FuelType}" Width="100"/>
+                                <DataGridTextColumn Header="Пробіг" Binding="{Binding CurrentMileage}" Width="100"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120"/>
+                                <DataGridTextColumn Header="Останнє ТО" Binding="{Binding LastServiceMileage}" Width="110"/>
+                                <DataGridTextColumn Header="Інтервал ТО" Binding="{Binding ServiceIntervalKm}" Width="110"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ВОДІЇ -->
+            <TabItem Header="Водії">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Облік водіїв"
+                               FontSize="26"
+                               FontWeight="Bold"
+                               Margin="0,0,0,15"/>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="330"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                BorderBrush="#CCCCCC"
+                                BorderThickness="1"
+                                Padding="15"
+                                Margin="0,0,15,0">
+
+                            <StackPanel>
+                                <TextBlock Text="Дані водія"
+                                           FontSize="18"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,15"/>
+
+                                <TextBlock Text="ПІБ водія"/>
+                                <TextBox x:Name="DriverFullNameTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Телефон"/>
+                                <TextBox x:Name="DriverPhoneTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Категорія посвідчення"/>
+                                <TextBox x:Name="DriverLicenseCategoryTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Закріплений автомобіль"/>
+                                <ComboBox x:Name="DriverVehicleComboBox"
+                                          DisplayMemberPath="LicensePlate"
+                                          SelectedValuePath="Id"
+                                          Margin="0,3,0,15"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Додати" Width="90" Click="AddDriverButton_Click"/>
+                                    <Button Content="Оновити" Width="90" Click="UpdateDriverButton_Click"/>
+                                    <Button Content="Видалити" Width="90" Click="DeleteDriverButton_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid x:Name="DriversDataGrid"
+                                  Grid.Column="1"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  SelectionChanged="DriversDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                                <DataGridTextColumn Header="ПІБ" Binding="{Binding FullName}" Width="220"/>
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="140"/>
+                                <DataGridTextColumn Header="Категорія" Binding="{Binding LicenseCategory}" Width="120"/>
+                                <DataGridTextColumn Header="Автомобіль" Binding="{Binding Vehicle.LicensePlate}" Width="150"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ЗАПРАВКИ -->
+            <TabItem Header="Заправки">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Облік заправок"
+                               FontSize="26"
+                               FontWeight="Bold"
+                               Margin="0,0,0,15"/>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="330"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                BorderBrush="#CCCCCC"
+                                BorderThickness="1"
+                                Padding="15"
+                                Margin="0,0,15,0">
+
+                            <StackPanel>
+                                <TextBlock Text="Дані заправки"
+                                           FontSize="18"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,15"/>
+
+                                <TextBlock Text="Автомобіль"/>
+                                <ComboBox x:Name="FuelVehicleComboBox"
+                                          DisplayMemberPath="LicensePlate"
+                                          SelectedValuePath="Id"
+                                          Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Водій"/>
+                                <ComboBox x:Name="FuelDriverComboBox"
+                                          DisplayMemberPath="FullName"
+                                          SelectedValuePath="Id"
+                                          Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Дата"/>
+                                <DatePicker x:Name="FuelDatePicker" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Пробіг"/>
+                                <TextBox x:Name="FuelMileageTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Кількість літрів"/>
+                                <TextBox x:Name="FuelLitersTextBox"
+                                         Margin="0,3,0,10"
+                                         TextChanged="FuelCalculation_TextChanged"/>
+
+                                <TextBlock Text="Ціна за літр"/>
+                                <TextBox x:Name="FuelPricePerLiterTextBox"
+                                         Margin="0,3,0,10"
+                                         TextChanged="FuelCalculation_TextChanged"/>
+
+                                <TextBlock Text="Загальна сума"/>
+                                <TextBox x:Name="FuelTotalCostTextBox"
+                                         Margin="0,3,0,15"
+                                         IsReadOnly="True"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Додати" Width="90" Click="AddFuelRecordButton_Click"/>
+                                    <Button Content="Видалити" Width="90" Click="DeleteFuelRecordButton_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid x:Name="FuelRecordsDataGrid"
+                                  Grid.Column="1"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  SelectionChanged="FuelRecordsDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                                <DataGridTextColumn Header="Дата" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="110"/>
+                                <DataGridTextColumn Header="Автомобіль" Binding="{Binding Vehicle.LicensePlate}" Width="130"/>
+                                <DataGridTextColumn Header="Водій" Binding="{Binding Driver.FullName}" Width="180"/>
+                                <DataGridTextColumn Header="Пробіг" Binding="{Binding Mileage}" Width="100"/>
+                                <DataGridTextColumn Header="Літри" Binding="{Binding Liters}" Width="100"/>
+                                <DataGridTextColumn Header="Ціна/л" Binding="{Binding PricePerLiter}" Width="100"/>
+                                <DataGridTextColumn Header="Сума" Binding="{Binding TotalCost}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- СЕРВІСНІ РОБОТИ -->
+            <TabItem Header="Сервісні роботи">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Облік сервісних робіт"
+                               FontSize="26"
+                               FontWeight="Bold"
+                               Margin="0,0,0,15"/>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="330"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                BorderBrush="#CCCCCC"
+                                BorderThickness="1"
+                                Padding="15"
+                                Margin="0,0,15,0">
+
+                            <StackPanel>
+                                <TextBlock Text="Дані сервісної роботи"
+                                           FontSize="18"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,15"/>
+
+                                <TextBlock Text="Автомобіль"/>
+                                <ComboBox x:Name="ServiceVehicleComboBox"
+                                          DisplayMemberPath="LicensePlate"
+                                          SelectedValuePath="Id"
+                                          Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Дата"/>
+                                <DatePicker x:Name="ServiceDatePicker" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Пробіг"/>
+                                <TextBox x:Name="ServiceMileageTextBox" Margin="0,3,0,10"/>
+
+                                <TextBlock Text="Тип роботи"/>
+                                <ComboBox x:Name="ServiceWorkTypeComboBox" Margin="0,3,0,10">
+                                    <ComboBoxItem Content="Технічне обслуговування"/>
+                                    <ComboBoxItem Content="Ремонт"/>
+                                    <ComboBoxItem Content="Заміна мастила"/>
+                                    <ComboBoxItem Content="Заміна шин"/>
+                                    <ComboBoxItem Content="Інші роботи"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Опис"/>
+                                <TextBox x:Name="ServiceDescriptionTextBox"
+                                         Margin="0,3,0,10"
+                                         Height="80"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"/>
+
+                                <TextBlock Text="Вартість"/>
+                                <TextBox x:Name="ServiceCostTextBox" Margin="0,3,0,15"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Додати" Width="90" Click="AddServiceRecordButton_Click"/>
+                                    <Button Content="Видалити" Width="90" Click="DeleteServiceRecordButton_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid x:Name="ServiceRecordsDataGrid"
+                                  Grid.Column="1"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  SelectionChanged="ServiceRecordsDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                                <DataGridTextColumn Header="Дата" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="110"/>
+                                <DataGridTextColumn Header="Автомобіль" Binding="{Binding Vehicle.LicensePlate}" Width="130"/>
+                                <DataGridTextColumn Header="Пробіг" Binding="{Binding Mileage}" Width="100"/>
+                                <DataGridTextColumn Header="Тип роботи" Binding="{Binding WorkType}" Width="170"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="250"/>
+                                <DataGridTextColumn Header="Вартість" Binding="{Binding Cost}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- АНАЛІТИКА -->
+            <TabItem Header="Аналітика" Height="20" VerticalAlignment="Top">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="Аналітика витрат і контроль технічного обслуговування"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Margin="0,0,0,15"/>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="Період з:"
+                                   Grid.Column="0"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,10,0"/>
+
+                        <DatePicker x:Name="AnalyticsStartDatePicker"
+                                    Grid.Column="1"
+                                    Width="150"
+                                    SelectedDateChanged="AnalyticsDatePicker_SelectedDateChanged"/>
+
+                        <TextBlock Text="по:"
+                                   Grid.Column="2"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Margin="15,0,10,0"/>
+
+                        <DatePicker x:Name="AnalyticsEndDatePicker"
+                                    Grid.Column="3"
+                                    Width="150"
+                                    SelectedDateChanged="AnalyticsDatePicker_SelectedDateChanged"/>
+
+                        <TextBlock Text="Статус ТО:"
+                                   Grid.Column="4"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Margin="15,0,10,0"/>
+
+                        <ComboBox x:Name="AnalyticsServiceStatusComboBox"
+                                  Grid.Column="5"
+                                  Width="165"
+                                  SelectionChanged="AnalyticsServiceStatusComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Усі статуси"/>
+                            <ComboBoxItem Content="Норма"/>
+                            <ComboBoxItem Content="Наближається ТО"/>
+                            <ComboBoxItem Content="ТО прострочене"/>
+                        </ComboBox>
+
+                        <Button Content="Очистити фільтр"
+                                Grid.Column="6"
+                                Width="135"
+                                Height="35"
+                                Margin="10,0,0,0"
+                                Click="ClearAnalyticsDateFilterButton_Click"/>
+
+                        <Button Content="Сформувати звіт"
+                                Grid.Column="8"
+                                Width="135"
+                                Height="35"
+                                HorizontalAlignment="Right"
+                                Margin="0"
+                                Click="GenerateReportButton_Click"/>
+                    </Grid>
+
+                    <Grid Grid.Row="2" Margin="0,0,0,25">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                BorderBrush="#D7DCE2"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Background="White"
+                                Padding="20"
+                                Margin="0,0,15,0">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="Загальні витрати"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           TextAlignment="Center"
+                                           Margin="0,0,0,16"/>
+                                <TextBlock x:Name="AnalyticsTotalCostTextBlock"
+                                           Text="0 грн"
+                                           FontSize="34"
+                                           FontWeight="SemiBold"
+                                           Foreground="#1E4FA3"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                BorderBrush="#D7DCE2"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Background="White"
+                                Padding="20"
+                                Margin="0,0,15,0">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="Витрати на пальне"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           TextAlignment="Center"
+                                           Margin="0,0,0,16"/>
+                                <TextBlock x:Name="AnalyticsFuelCostTextBlock"
+                                           Text="0 грн"
+                                           FontSize="34"
+                                           FontWeight="SemiBold"
+                                           Foreground="#187A35"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2"
+                                BorderBrush="#D7DCE2"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Background="White"
+                                Padding="20">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="Витрати на сервіс"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           TextAlignment="Center"
+                                           Margin="0,0,0,16"/>
+                                <TextBlock x:Name="AnalyticsServiceCostTextBlock"
+                                           Text="0 грн"
+                                           FontSize="34"
+                                           FontWeight="SemiBold"
+                                           Foreground="#E36C0A"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="390"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <DataGrid x:Name="VehicleDetailsAnalyticsDataGrid"
+                                  Grid.Column="0"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  Margin="0,0,15,0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Показник"
+                                                    Binding="{Binding Metric}"
+                                                    Width="180"/>
+
+                                <DataGridTextColumn Header="Значення"
+                                                    Binding="{Binding Value}"
+                                                    Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <DataGrid x:Name="AnalyticsDataGrid"
+                                  Grid.Column="1"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  SelectionChanged="AnalyticsDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Автомобіль" Binding="{Binding VehicleName}" Width="180"/>
+                                <DataGridTextColumn Header="Номер" Binding="{Binding LicensePlate}" Width="120"/>
+                                <DataGridTextColumn Header="Пробіг" Binding="{Binding CurrentMileage}" Width="100"/>
+                                <DataGridTextColumn Header="Пальне" Binding="{Binding FuelCost}" Width="110"/>
+                                <DataGridTextColumn Header="Сервіс" Binding="{Binding ServiceCost}" Width="110"/>
+                                <DataGridTextColumn Header="Загальні витрати" Binding="{Binding TotalCost}" Width="140"/>
+
+
+                                <DataGridTemplateColumn Header="Статус ТО" Width="160">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="8"
+                                                    Padding="8,3"
+                                                    HorizontalAlignment="Left">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#E8F5E9"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ServiceStatus}" Value="Наближається ТО">
+                                                                <Setter Property="Background" Value="#FFF4CC"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ServiceStatus}" Value="ТО прострочене">
+                                                                <Setter Property="Background" Value="#FDE0E0"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+
+                                                <TextBlock Text="{Binding ServiceStatus}"
+                                                           FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#2E7D32"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ServiceStatus}" Value="Наближається ТО">
+                                                                    <Setter Property="Foreground" Value="#8A6D00"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding ServiceStatus}" Value="ТО прострочене">
+                                                                    <Setter Property="Foreground" Value="#B00020"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn Header="Останнє ТО" Binding="{Binding LastServiceMileage}" Width="110"/>
+                                <DataGridTextColumn Header="Інтервал ТО" Binding="{Binding ServiceIntervalKm}" Width="110"/>
+                                <DataGridTextColumn Header="Залишилось до ТО" Binding="{Binding KmUntilService}" Width="130"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
